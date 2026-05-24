@@ -2,13 +2,14 @@ package db
 
 import (
 	"context"
-	"os"
+	"safira/config"
+	//"safira/config"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func CreatePool(ctx context.Context) (*pgxpool.Pool, error) {
-	pool, err := pgxpool.New(ctx, os.Getenv("DATABASE_URS"))
+	pool, err := pgxpool.New(ctx, config.LoadEnv("DATABASE_URL"))
 	if err != nil {
 		return nil, err
 	}
