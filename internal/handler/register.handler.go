@@ -22,6 +22,7 @@ func HandlerRegisterUser(repo *repository.Repo) http.HandlerFunc {
 		err = validate.User(user)
 		if err != nil {
 			http.Error(w, fmt.Sprintf("❌ invalid json %v", err), http.StatusBadRequest)
+			return 
 		}
 
 		password, err := argon.HashPassword(user.Password)

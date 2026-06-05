@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"safira/config"
 	"safira/db"
 	"safira/internal/handler"
 	"safira/internal/repository"
@@ -17,10 +18,11 @@ func main() {
 	}
 	defer pool.Close()
 	repo := repository.NewRepo(pool)
+
 	http.HandleFunc("/register",handler.HandlerRegisterUser(repo))
 
 	log.Println("HTTP server running!")
-	err = http.ListenAndServe(":9091", nil)
+	err = http.ListenAndServe(config.LoadEnv("PORT"), nil)
 	if err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}
