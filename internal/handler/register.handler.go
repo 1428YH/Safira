@@ -24,6 +24,9 @@ func HandlerRegisterUser(repo *repository.Repo) http.HandlerFunc {
 		user.Password = password
 
 		err = repo.CreateUser(*user, r.Context())
+		if err != nil {
+			http.Error(w, "❌ failed request to db", http.StatusBadRequest)
+		}
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
