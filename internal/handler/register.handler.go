@@ -25,7 +25,7 @@ func HandlerRegisterUser(repo *repository.Repo) http.HandlerFunc {
 
 		err = repo.CreateUser(*user, r.Context())
 		if err != nil {
-			http.Error(w, "❌ failed request to db", http.StatusBadRequest)
+			http.Error(w, fmt.Sprintf("❌ failed request to db: %v", err), http.StatusBadRequest)
 		}
 
 		w.Header().Set("Content-Type", "application/json")
