@@ -27,7 +27,7 @@ func checkPasswordAndEmail(password, email string) error {
 	if password == "" {
 		return errors.New("password is empty")
 	}
-	if utf8.RuneCountInString(password) <= 9 {
+	if utf8.RuneCountInString(password) > 16 {
 		return errors.New("maximum number of characters is 8")
 	}
 
