@@ -10,7 +10,7 @@ import (
 func LoadEnv(env string) string {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatalf("Error loading .env file")
+		log.Fatalf("error loading .env file")
 	}
 
 	secret := os.Getenv(env) 

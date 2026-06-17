@@ -1,37 +1,27 @@
 package handler
 
 import (
-	"errors"
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"safira/internal/model"
 	"safira/internal/repository"
-	"safira/pkg/argon"
-	"safira/util"
 )
 
 func HandlerRegisterUser(repo *repository.Repo) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		user, err := util.UserDecoderAndValidator(r)
-		if err != nil {
-			http.Error(w, fmt.Sprintf("❌ failed decoding or validating: %v", err), http.StatusInternalServerError)
-			return 
-		} 
+		var user *model.RegisterRequest 
 
-		password, err := argon.HashPassword(user.Password)
+		err := json.NewDecoder(r.Body).Decode(&user)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("❌ failed cashing %v", err), http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("failed to decoding: %v", err), http.StatusInternalServerError)
 			return 
 		}
-		user.Password = password
 
-		err = repo.CreateUser(*user, r.Context())
-		if errors.Is(err, errors.ErrUnsupported) {
-			http.Error(w, "❌ This user already exists", http.StatusConflict)
-		}
-		if err != nil {
-			http.Error(w, fmt.Sprintf("❌ failed request to db: %v", err), http.StatusBadRequest)
-			return 
-		}
+		//err =  
+
+		
+
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)

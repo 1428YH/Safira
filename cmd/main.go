@@ -15,7 +15,7 @@ func main() {
 	ctx := context.Background()
 	pool, err := db.CreatePool(ctx)
 	if err != nil {
-		log.Fatalf("Cannot connect to DB: %v", err)
+		log.Fatalf("cannot connect to DB: %v", err)
 	}
 	defer pool.Close()
 	repo := repository.NewRepo(pool)
@@ -25,6 +25,6 @@ func main() {
 	log.Println("HTTP server running!")
 	err = http.ListenAndServe(config.LoadEnv("PORT"), nil)
 	if err != nil {
-		log.Fatalf("Failed to start server: %v", err)
+		log.Fatalf("failed to start server: %v", err)
 	}
 }
