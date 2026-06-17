@@ -9,7 +9,7 @@ import (
 )
 
 type Validator interface {
-	Validate() error
+    Validate() error
 }
 
 type RegisterRequest struct {
@@ -18,47 +18,42 @@ type RegisterRequest struct {
 }
 
 type LoginRequest struct {
-	Email    string `json:"email"`
+    Email    string `json:"email"`
     Password string `json:"password"`
 }
 
-func checkMail(email string) error {
+func checkPasswordAndEmail(password, email string) error {
+	// check password
+	if password == "" {
+		return errors.New("password is empty")
+	}
+	if utf8.RuneCountInString(password) <= 9 {
+		return errors.New("maximum number of characters is 8")
+	}
+
+	// check mail 
 	if !govalidator.IsEmail(email) {
-		return errors.New("Invalid email")
+		return errors.New("invalid email")
 	}
 
 	return nil
 }
 
+// Register
 func (r *RegisterRequest) Validate() error {
-	err := checkMail(r.Email)
+	err := checkPasswordAndEmail(r.Password, r.Email)
 	if err != nil {
-		return fmt.Errorf("failed to check error: %w", err)
-	}
-
-	if r.Password == "" {
-		return fmt.Errorf("Password is empty")
-	}
-
-	if utf8.RuneCountInString(r.Password) <= 8 {
-		return fmt.Errorf("password must be at least 9 characters long")
+		return fmt.Errorf("failed to check password and emaild: %w", err)
 	}
 
 	return nil
 }
 
+// Login
 func (l *LoginRequest) Validate() error {
-	err := checkMail(l.Email)
+    err := checkPasswordAndEmail(l.Password, l.Email)
 	if err != nil {
-		return fmt.Errorf("failed to check error: %w", err)
-	}
-
-	if l.Password == "" {
-		return fmt.Errorf("Password is empty")
-	}
-
-	if utf8.RuneCountInString(l.Password) <= 8 {
-		return fmt.Errorf("password must be at least 9 characters long")
+		return fmt.Errorf("failed to check password and email: %w", err)
 	}
 
 	return nil
