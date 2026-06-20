@@ -43,7 +43,7 @@ func checkPasswordAndEmail(password, email string) error {
 func (r *RegisterRequest) Validate() error {
 	err := checkPasswordAndEmail(r.Password, r.Email)
 	if err != nil {
-		return fmt.Errorf("failed to check password and emaild: %w", err)
+		return fmt.Errorf("failed to check password and email: %w", err)
 	}
 
 	return nil
