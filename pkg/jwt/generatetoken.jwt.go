@@ -15,5 +15,6 @@ func GenerateToken(userID int) (string, error) {
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 
-	return token.SignedString(config.LoadEnv("jwtSecretKey"))
+	secret := []byte(config.LoadEnv("JWT_SECRET")) 
+	return token.SignedString(secret)
 }
