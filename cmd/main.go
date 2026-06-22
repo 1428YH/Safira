@@ -21,6 +21,7 @@ func main() {
 	repo := repository.NewRepo(pool)
 
 	http.HandleFunc("/register", middleware.MethodOnly(http.MethodPost, handler.HandlerRegisterUser(repo)))
+	http.HandleFunc("/login", middleware.MethodOnly(http.MethodPost, handler.HandlerLoginUser(repo)))
 
 	log.Println("HTTP server running!")
 	err = http.ListenAndServe(config.LoadEnv("PORT"), nil)

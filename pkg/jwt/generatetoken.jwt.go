@@ -7,7 +7,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-func generateToken(userID int) (string, error) {
+func GenerateToken(userID int) (string, error) {
 	claims := jwt.MapClaims{
 		"user-id": userID,
 		"exp": time.Now().Add(time.Hour * 24).Unix(),
