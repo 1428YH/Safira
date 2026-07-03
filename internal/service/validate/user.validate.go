@@ -8,10 +8,6 @@ import (
 	"github.com/asaskevich/govalidator/v12"
 )
 
-type Validator interface {
-    Validate() error
-}
-
 type RegisterRequest struct {
     Email    string `json:"email"`
     Password string `json:"password"`
