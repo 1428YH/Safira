@@ -7,6 +7,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+var secret []byte = []byte(config.LoadEnv("JWT_SECRET")) 
+
 func GenerateToken(userID int) (string, error) {
 	claims := jwt.MapClaims{
 		"user-id": userID,
@@ -14,7 +16,5 @@ func GenerateToken(userID int) (string, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-
-	secret := []byte(config.LoadEnv("JWT_SECRET")) 
 	return token.SignedString(secret)
 }
