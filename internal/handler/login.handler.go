@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"safira/internal/repository"
 	"safira/internal/service/validate"
+	"safira/internal/utils"
 	"safira/pkg/argon"
 	"safira/pkg/jwt"
 )
@@ -13,11 +14,9 @@ import (
 
 func HandlerLoginUser(repo *repository.Repo) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req validate.LoginRequest
-		
-		err := json.NewDecoder(r.Body).Decode(&req)
+		req, err := utils.DecodeJSON[validate.LoginRequest](r)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("failed to decoding: %v", err), http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("failed to decode: %v", err), http.StatusInternalServerError)
 			return 
 		}
 
