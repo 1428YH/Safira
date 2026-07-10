@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 	"safira/config"
-	"safira/db"
+	"safira/internal/db"
 	"safira/internal/handler"
 	"safira/internal/middleware"
 	"safira/internal/repository"
