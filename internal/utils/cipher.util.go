@@ -11,7 +11,7 @@ import (
 )
 
 func Encrypt(value string) (string, error) {
-	block, err := aes.NewCipher([]byte(config.LoadEnv("KEY-CIPHER")))
+	block, err := aes.NewCipher([]byte(config.LoadEnv("CipherKey")))
 	if err != nil {
 		return "", fmt.Errorf("failed to create new cipher: %v", err)
 	}
