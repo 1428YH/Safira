@@ -1,7 +1,7 @@
 package model
 
-type SercetsResponse struct {
+type SercetResponse struct {
 	ID int `json:"id"`
-	Key string `json:"key"`
+	Key byte `json:"key"`
 	Created_at string `json:"created_at"`
 }
