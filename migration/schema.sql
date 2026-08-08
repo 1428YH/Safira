@@ -10,7 +10,6 @@ CREATE TABLE secrets (
     user_id     INT REFERENCES users(id) ON DELETE CASCADE,
     key         TEXT NOT NULL,
     value       BYTEA NOT NULL,
-    nonce       BYTEA NOT NULL,
     created_at  TIMESTAMP DEFAULT NOW(),
     UNIQUE(user_id, key)
 );
