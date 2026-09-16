@@ -7,13 +7,13 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func LoadEnv(env string) string {
+func init() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatalf("error loading .env file")
+		log.Fatal("error load .env")
 	}
+}
 
-	secret := os.Getenv(env) 
-	
-	return secret
-} 
+func LoadEnv(key string) string {
+	return os.Getenv(key)
+}
