@@ -7,7 +7,6 @@ import (
 	"safira/config"
 	"safira/internal/db"
 	"safira/internal/handler"
-	"safira/internal/middleware"
 	"safira/internal/repository"
 )
 
@@ -20,8 +19,9 @@ func main() {
 	defer pool.Close()
 	repo := repository.NewRepo(pool)
 
-	http.HandleFunc("/register", middleware.MethodOnly(http.MethodPost, handler.HandlerRegisterUser(repo)))
-	http.HandleFunc("/login", middleware.MethodOnly(http.MethodPost, handler.HandlerLoginUser(repo)))
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /register", handler.HandlerRegisterUser(repo))
+	mux.HandleFunc("POST /login", handler.HandlerLoginUser(repo))
 
 	log.Println("HTTP server running!")
 	err = http.ListenAndServe(config.LoadEnv("PORT"), nil)
