@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"net/http"
+	"safira/internal/router"
 	"safira/internal/util"
 	"time"
 )
@@ -12,6 +13,7 @@ func main() {
 	flag.Parse()
 
 	mux := http.NewServeMux()
+	router.Init(mux)
 	srv := http.Server{
 		Addr: *port,
 		Handler: mux,
