@@ -8,4 +8,11 @@ import (
 
 func Init(mux *http.ServeMux, repo *repository.Repo) {
 	mux.Handle("GET /healthz", handler.HealthzHandler())
+
+	// auth
+	authMux := http.NewServeMux()
+	{
+		authMux.Handle("POST /register", handler.RegisterUserHandler(repo))
+	}	
+	mux.Handle("/auth/", http.StripPrefix("/auth", authMux))
 }

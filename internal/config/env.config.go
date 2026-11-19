@@ -22,7 +22,7 @@ func mustGetenv(key string) string {
 	return env
 }
 
-func LoadConfig() Config {
+func loadConfig() Config {
 	err := godotenv.Load()
 	if err != nil {
 		util.Log(util.Fatal, "error loading .env: %v", err)
@@ -33,6 +33,6 @@ func LoadConfig() Config {
 	}
 }
 
-func load() {
-	C = LoadConfig()
+func Load() {
+	C = loadConfig()
 }

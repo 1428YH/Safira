@@ -12,7 +12,7 @@ func DecodeJSON[T any] (r *http.Request) (T, error) {
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 
-	err := decoder.Decode(dst)
+	err := decoder.Decode(&dst)
 	if err != nil {
 		return dst, fmt.Errorf("invalid json: %v", err)
 	}
