@@ -13,6 +13,7 @@ func Init(mux *http.ServeMux, repo *repository.Repo) {
 	authMux := http.NewServeMux()
 	{
 		authMux.Handle("POST /register", handler.RegisterUserHandler(repo))
+		authMux.Handle("POST /login", handler.LoginUser(repo))
 	}	
 	mux.Handle("/auth/", http.StripPrefix("/auth", authMux))
 }
