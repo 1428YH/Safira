@@ -9,6 +9,7 @@ import (
 
 type Config struct {
 	DATABASE_URL string
+	JWT_KEY string
 }
 
 var C Config 
@@ -30,6 +31,7 @@ func loadConfig() Config {
 
 	return Config{
 		DATABASE_URL: mustGetenv("DATABASE_URL"),
+		JWT_KEY: mustGetenv("JWT_KEY"),
 	}
 }
 
