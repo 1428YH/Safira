@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"safira/internal/repository"
 	"safira/internal/service"
@@ -14,7 +15,7 @@ func RegisterUserHandler(repo *repository.Repo) http.HandlerFunc {
 		req, err := util.DecodeJSON[validator.UserRegister](r)
 		if err != nil {
 			util.Log(util.Error, "failed to decode: %v", err)
-			http.Error(w, "internal server error", http.StatusInternalServerError)
+			http.Error(w, "internal server error", http.StatusBadRequest)
 			return 
 		}
 
@@ -28,7 +29,11 @@ func RegisterUserHandler(repo *repository.Repo) http.HandlerFunc {
 		user, err := service.RegisterServiceUser(r.Context(),req, repo)
 		if err != nil {
 			util.Log(util.Error, "failed to register user: %v", err)
-			http.Error(w, "internal server error", http.StatusInternalServerError)
+			status := http.StatusInternalServerError
+			if errors.Is(err, service.ErrUserAlreadyExists) {
+				status = http.StatusConflict
+			}
+			http.Error(w, "internal server error", status)
 			return 
 		}
 		
