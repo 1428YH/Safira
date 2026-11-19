@@ -15,7 +15,7 @@ func RegisterUserHandler(repo *repository.Repo) http.HandlerFunc {
 		req, err := util.DecodeJSON[validator.UserRegister](r)
 		if err != nil {
 			util.Log(util.Error, "failed to decode: %v", err)
-			http.Error(w, "internal server error", http.StatusBadRequest)
+			http.Error(w, "bad request", http.StatusBadRequest)
 			return 
 		}
 
