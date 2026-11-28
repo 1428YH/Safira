@@ -10,7 +10,6 @@ import (
 	"safira/internal/config"
 )
 
-
 func loadKey() ([]byte, error) {
 	key := []byte(config.C.ENCRYPT_KEY)
 	if len(key) != 16 && len(key) != 24 && len(key) != 32 {
@@ -20,7 +19,7 @@ func loadKey() ([]byte, error) {
 	return key, nil
 }
 
-func Encrypt(value string) (string, error){
+func Encrypt(value string) (string, error) {
 	key, err := loadKey()
 	if err != nil {
 		return "", err
@@ -28,11 +27,11 @@ func Encrypt(value string) (string, error){
 
 	block, err := aes.NewCipher(key)
 	if err != nil {
-		return "", nil
+		return "", err
 	}
 	gcm, err := cipher.NewGCM(block)
 	if err != nil {
-		return "", nil
+		return "", err
 	}
 
 	nonce := make([]byte, gcm.NonceSize())
@@ -41,6 +40,6 @@ func Encrypt(value string) (string, error){
 	}
 
 	cipherTxt := gcm.Seal(nonce, nonce, []byte(value), nil)
-	
+
 	return base64.StdEncoding.EncodeToString(cipherTxt), nil
 }
