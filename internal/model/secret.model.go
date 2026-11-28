@@ -1,7 +1,7 @@
 package model
 
 type Secret struct {
-	ID    string `json: "id"`
+	ID    int    `json:"id"`
 	Key   string `json:"key"`
 	Value string `json:"value"`
 }
