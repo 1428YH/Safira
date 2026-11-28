@@ -1,0 +1,57 @@
+package handler
+
+import (
+	"encoding/json"
+	"net/http"
+	"safira/internal/middleware"
+	"safira/internal/repository"
+	"safira/internal/service"
+	"safira/internal/util"
+	"safira/internal/validator"
+)
+
+func CreateSecretHandler(repo *repository.Repo) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		req, err := util.DecodeJSON[validator.SecretRequest](r)
+		if err != nil {
+			util.Log(util.Error, "failed to decode: %v", err)
+			http.Error(w, "bad request", http.StatusBadRequest)
+			return
+		}
+
+		err = req.Validate()
+		if err != nil {
+			util.Log(util.Error, "invalid json: %v", err)
+			http.Error(w, "bad request", http.StatusBadRequest)
+			return
+		}
+
+		userID, ok := middleware.UserIDFromContext(r.Context())
+		if !ok {
+			util.Log(util.Error, "failed to get userID from context")
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+
+		secret, err := service.CreateSecret(r.Context(), req, userID, repo)
+		if err != nil {
+			util.Log(util.Error, "failed to create secret: %v", err)
+			http.Error(w, "failed to create secret", http.StatusInternalServerError)
+			return
+		}
+
+		response := struct {
+			ID  int    `json:"id"`
+			Key string `json:"key"`
+		}{
+			ID:  secret.ID,
+			Key: secret.Key,
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		if err := json.NewEncoder(w).Encode(response); err != nil {
+			util.Log(util.Error, "failed to encode response: %v", err)
+		}
+	}
+}
