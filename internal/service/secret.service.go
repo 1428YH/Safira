@@ -13,7 +13,7 @@ import (
 var ErrSecretAlreadyExists = errors.New("secret already exists")
 
 func CreateSecret(ctx context.Context, req validator.SecretRequest, userID int, repo *repository.Repo) (model.Secret, error) {
-	exits, err := repo.SecretExists(ctx, req.Key)
+	exits, err := repo.SecretExists(ctx, userID, req.Key)
 	if err != nil {
 		return model.Secret{}, fmt.Errorf("checking user existence: %v", err)
 	}
