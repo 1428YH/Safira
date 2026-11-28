@@ -1,0 +1,40 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"safira/internal/crypto"
+	"safira/internal/model"
+	"safira/internal/repository"
+	"safira/internal/validator"
+)
+
+var ErrSecretAlreadyExists = errors.New("secret already exists")
+
+func CreateSecret(ctx context.Context, req validator.SecretRequest, userID int, repo *repository.Repo) (model.Secret, error) {
+	exits, err := repo.SecretExists(ctx, req.Key)
+	if err != nil {
+		return model.Secret{}, fmt.Errorf("checking user existence: %v", err)
+	}
+	if exits {
+		return model.Secret{}, fmt.Errorf("%w: %s", ErrSecretAlreadyExists, req.Key)
+	}
+
+	value, err := crypto.Encrypt(req.Value)
+	if err != nil {
+		return model.Secret{}, fmt.Errorf("failed to encrypt value: %v", err)
+	}
+
+	secret := model.Secret{
+		Key:   req.Key,
+		Value: value,
+	}
+
+	err = repo.CreateSecretRepository(ctx, &secret, userID)
+	if err != nil {
+		return model.Secret{}, err
+	}
+
+	return secret, nil
+}
