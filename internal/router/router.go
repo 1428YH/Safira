@@ -20,7 +20,8 @@ func Init(mux *http.ServeMux, repo *repository.Repo) {
 	// secret
 	secretMux := http.NewServeMux()
 	{
-		authMux.Handle("POST /secret", handler.CreateSecretHandler(repo))
+		secretMux.Handle("POST /create", handler.CreateSecretHandler(repo))
+		secretMux.Handle("GET /list", handler.GetSecretsHandler(repo))
 	}
-	mux.Handle("/secret/", http.StripPrefix("/secret", secretMux))
+	mux.Handle("/secrets/", http.StripPrefix("/secrets", secretMux))
 }
