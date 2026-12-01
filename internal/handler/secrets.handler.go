@@ -36,7 +36,7 @@ func CreateSecretHandler(repo *repository.Repo) http.HandlerFunc {
 		secret, err := service.CreateSecret(r.Context(), req, userID, repo)
 		if err != nil {
 			util.Log(util.Error, "failed to create secret: %v", err)
-			http.Error(w, "failed to create secret", http.StatusInternalServerError)
+			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
 
@@ -51,6 +51,30 @@ func CreateSecretHandler(repo *repository.Repo) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		if err := json.NewEncoder(w).Encode(response); err != nil {
+			util.Log(util.Error, "failed to encode response: %v", err)
+		}
+	}
+}
+
+func GetSecretsHandler(repo *repository.Repo) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := middleware.UserIDFromContext(r.Context())
+		if !ok {
+			util.Log(util.Error, "failed to get userID from context")
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+
+		secrets, err := service.GetSecrets(r.Context(), userID, repo)
+		if err != nil {
+			util.Log(util.Error, "failed to get secrets: %v", err)
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		if err := json.NewEncoder(w).Encode(secrets); err != nil {
 			util.Log(util.Error, "failed to encode response: %v", err)
 		}
 	}
