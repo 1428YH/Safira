@@ -23,7 +23,8 @@ func Init(mux *http.ServeMux, repo *repository.Repo) {
 	{
 		secretMux.Handle("POST /create", middleware.AuthMiddleware(handler.CreateSecretHandler(repo)))
 		secretMux.Handle("GET /list", middleware.AuthMiddleware(handler.GetSecretsHandler(repo)))
-		secretMux.Handle("GET /get", middleware.AuthMiddleware(handler.GetSecretHandler(repo)))
+		secretMux.Handle("GET /get/{key}", middleware.AuthMiddleware(handler.GetSecretHandler(repo)))
+		secretMux.Handle("DELETE /delete/{key}", middleware.AuthMiddleware(handler.DeleteSecretHandler(repo)))
 	}
 	mux.Handle("/secrets/", http.StripPrefix("/secrets", secretMux))
 }
