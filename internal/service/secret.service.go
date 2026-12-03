@@ -42,3 +42,7 @@ func CreateSecret(ctx context.Context, req validator.SecretRequest, userID int, 
 func GetSecrets(ctx context.Context, userID int, repo *repository.Repo) ([]model.SecretResponse, error) {
 	return repo.GetSecretsRepository(ctx, userID)
 }
+
+func GetSecretByKey(ctx context.Context, userID int, key string, repo *repository.Repo) ([]byte, error) {
+	return repo.GetSecretRepositoty(ctx, userID, key)
+}

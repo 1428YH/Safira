@@ -79,3 +79,37 @@ func GetSecretsHandler(repo *repository.Repo) http.HandlerFunc {
 		}
 	}
 }
+
+func GetSecretHandler(repo *repository.Repo) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := middleware.UserIDFromContext(r.Context())
+		if !ok {
+			util.Log(util.Error, "failed to get userID from context")
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return 
+		}
+
+		key := r.PathValue("id")
+		
+		secret, err := service.GetSecretByKey(r.Context(), userID, key, repo)
+		if err != nil {
+			util.Log(util.Error, "failed to get secret: %v", err)
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		response := struct {
+			Key   string `json:"key"`
+			Value []byte `json:"value"`
+		}{
+			Key:   key,
+			Value: secret,
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		if err := json.NewEncoder(w).Encode(response); err != nil {
+			util.Log(util.Error, "failed to encode response: %v", err)
+		}
+	}
+}
