@@ -4,7 +4,6 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
-	"encoding/base64"
 	"errors"
 	"io"
 	"safira/internal/config"
@@ -19,27 +18,27 @@ func loadKey() ([]byte, error) {
 	return key, nil
 }
 
-func Encrypt(value string) (string, error) {
+func Encrypt(value string) ([]byte, error) {
 	key, err := loadKey()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
 	block, err := aes.NewCipher(key)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	gcm, err := cipher.NewGCM(block)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
 	nonce := make([]byte, gcm.NonceSize())
 	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
-		return "", err
+		return nil, err
 	}
 
 	cipherTxt := gcm.Seal(nonce, nonce, []byte(value), nil)
 
-	return base64.StdEncoding.EncodeToString(cipherTxt), nil
+	return cipherTxt, nil
 }
