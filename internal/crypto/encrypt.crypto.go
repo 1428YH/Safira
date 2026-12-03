@@ -42,3 +42,32 @@ func Encrypt(value string) ([]byte, error) {
 
 	return cipherTxt, nil
 }
+
+func Decrypt(cipherTxt []byte) (string, error) {
+	key, err := loadKey()
+	if err != nil {
+		return "", err
+	}
+
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		return "", err
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return "", err
+	}
+
+	nonceSize := gcm.NonceSize()
+	if len(cipherTxt) < nonceSize {
+		return "", errors.New("ciphertext too short")
+	}
+
+	nonce, cipherTxt := cipherTxt[:nonceSize], cipherTxt[nonceSize:]
+	plainTxt, err := gcm.Open(nil, nonce, cipherTxt, nil)
+	if err != nil {
+		return "", err
+	}
+
+	return string(plainTxt), nil
+}
