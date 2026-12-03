@@ -2,10 +2,7 @@ package repository
 
 import (
 	"context"
-	"errors"
 )
-
-
 
 func (r *Repo) DeleteSecretRepository(ctx context.Context, userID int, key string) error {
 	query := `DELETE FROM secrets WHERE user_id = $1 AND key = $2`
@@ -15,7 +12,7 @@ func (r *Repo) DeleteSecretRepository(ctx context.Context, userID int, key strin
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return errors.New("no rows affected, secret not found")
+		return ErrSecretNotFound
 	}
 	return nil
 }

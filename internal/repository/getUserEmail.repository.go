@@ -14,7 +14,7 @@ var ErrUserNotFound = errors.New("user not found")
 func (r *Repo) GetUserByEmail(ctx context.Context, email string) (model.User, error) {
 	var u model.User
 
-	query := `SELECT id, email, passwordhash FROM users WHERE email = $1`
+	query := `SELECT id, email, password_hash FROM users WHERE email = $1`
 	err := r.pool.QueryRow(ctx, query, email).Scan(&u.ID, &u.Email, &u.PasswordHash)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

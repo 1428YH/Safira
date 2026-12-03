@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"safira/internal/middleware"
 	"safira/internal/repository"
@@ -86,14 +87,18 @@ func GetSecretHandler(repo *repository.Repo) http.HandlerFunc {
 		if !ok {
 			util.Log(util.Error, "failed to get userID from context")
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return 
+			return
 		}
 
 		key := r.PathValue("key")
-		
+
 		secret, err := service.GetSecretByKey(r.Context(), userID, key, repo)
 		if err != nil {
 			util.Log(util.Error, "failed to get secret: %v", err)
+			if errors.Is(err, repository.ErrSecretNotFound) {
+				http.Error(w, "secret not found", http.StatusNotFound)
+				return
+			}
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
@@ -127,6 +132,10 @@ func DeleteSecretHandler(repo *repository.Repo) http.HandlerFunc {
 		err := service.DeleteSecret(r.Context(), userID, key, repo)
 		if err != nil {
 			util.Log(util.Error, "failed to delete secret: %v", err)
+			if errors.Is(err, repository.ErrSecretNotFound) {
+				http.Error(w, "secret not found", http.StatusNotFound)
+				return
+			}
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
