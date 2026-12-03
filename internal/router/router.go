@@ -3,6 +3,7 @@ package router
 import (
 	"net/http"
 	"safira/internal/handler"
+	"safira/internal/middleware"
 	"safira/internal/repository"
 )
 
@@ -20,8 +21,8 @@ func Init(mux *http.ServeMux, repo *repository.Repo) {
 	// secret
 	secretMux := http.NewServeMux()
 	{
-		secretMux.Handle("POST /create", handler.CreateSecretHandler(repo))
-		secretMux.Handle("GET /list", handler.GetSecretsHandler(repo))
+		secretMux.Handle("POST /create", middleware.AuthMiddleware(handler.CreateSecretHandler(repo)))
+		secretMux.Handle("GET /list", middleware.AuthMiddleware(handler.GetSecretsHandler(repo)))
 	}
 	mux.Handle("/secrets/", http.StripPrefix("/secrets", secretMux))
 }
