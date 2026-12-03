@@ -89,7 +89,7 @@ func GetSecretHandler(repo *repository.Repo) http.HandlerFunc {
 			return 
 		}
 
-		key := r.PathValue("id")
+		key := r.PathValue("key")
 		
 		secret, err := service.GetSecretByKey(r.Context(), userID, key, repo)
 		if err != nil {
@@ -111,5 +111,26 @@ func GetSecretHandler(repo *repository.Repo) http.HandlerFunc {
 		if err := json.NewEncoder(w).Encode(response); err != nil {
 			util.Log(util.Error, "failed to encode response: %v", err)
 		}
+	}
+}
+
+func DeleteSecretHandler(repo *repository.Repo) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := middleware.UserIDFromContext(r.Context())
+		if !ok {
+			util.Log(util.Error, "failed to get userID from context")
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+
+		key := r.PathValue("key")
+		err := service.DeleteSecret(r.Context(), userID, key, repo)
+		if err != nil {
+			util.Log(util.Error, "failed to delete secret: %v", err)
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
 	}
 }
