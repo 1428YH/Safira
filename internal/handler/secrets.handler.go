@@ -100,7 +100,7 @@ func GetSecretHandler(repo *repository.Repo) http.HandlerFunc {
 
 		response := struct {
 			Key   string `json:"key"`
-			Value []byte `json:"value"`
+			Value string `json:"value"`
 		}{
 			Key:   key,
 			Value: secret,
