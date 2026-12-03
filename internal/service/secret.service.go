@@ -51,3 +51,7 @@ func GetSecretByKey(ctx context.Context, userID int, key string, repo *repositor
 
 	return crypto.Decrypt(secret)
 }
+
+func DeleteSecret(ctx context.Context, userID int, key string, repo *repository.Repo) error {
+	return repo.DeleteSecretRepository(ctx, userID, key)
+}
