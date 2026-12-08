@@ -11,6 +11,16 @@ import (
 	"safira/internal/validator"
 )
 
+func saveAuditLog(w http.ResponseWriter, r *http.Request, repo *repository.Repo, userID int, action string, secretKey *string) bool {
+	if err := repo.CreateAuditLogRepository(r.Context(), userID, action, secretKey, r.RemoteAddr); err != nil {
+		util.Log(util.Error, "failed to save audit log: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return false
+	}
+
+	return true
+}
+
 func CreateSecretHandler(repo *repository.Repo) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		req, err := util.DecodeJSON[validator.SecretRequest](r)
@@ -38,6 +48,10 @@ func CreateSecretHandler(repo *repository.Repo) http.HandlerFunc {
 		if err != nil {
 			util.Log(util.Error, "failed to create secret: %v", err)
 			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		if !saveAuditLog(w, r, repo, userID, "create_secret", &secret.Key) {
 			return
 		}
 
@@ -73,6 +87,10 @@ func GetSecretsHandler(repo *repository.Repo) http.HandlerFunc {
 			return
 		}
 
+		if !saveAuditLog(w, r, repo, userID, "list_secrets", nil) {
+			return
+		}
+
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		if err := json.NewEncoder(w).Encode(secrets); err != nil {
@@ -100,6 +118,10 @@ func GetSecretHandler(repo *repository.Repo) http.HandlerFunc {
 				return
 			}
 			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		if !saveAuditLog(w, r, repo, userID, "get_secret", &key) {
 			return
 		}
 
@@ -137,6 +159,10 @@ func DeleteSecretHandler(repo *repository.Repo) http.HandlerFunc {
 				return
 			}
 			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		if !saveAuditLog(w, r, repo, userID, "delete_secret", &key) {
 			return
 		}
 
