@@ -15,6 +15,16 @@ CREATE TABLE secrets (
     UNIQUE (user_id, key)
 );
 
+CREATE TABLE audit_logs (
+    id         SERIAL PRIMARY KEY,
+    user_id    INT REFERENCES users(id),
+    action     TEXT NOT NULL,
+    secret_key TEXT,
+    ip         TEXT,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
 -- +goose Down
+DROP TABLE audit_logs;
 DROP TABLE secrets;
 DROP TABLE users;
