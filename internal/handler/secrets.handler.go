@@ -47,7 +47,11 @@ func CreateSecretHandler(repo *repository.Repo) http.HandlerFunc {
 		secret, err := service.CreateSecret(r.Context(), req, userID, repo)
 		if err != nil {
 			util.Log(util.Error, "failed to create secret: %v", err)
-			http.Error(w, "internal server error", http.StatusInternalServerError)
+			status := http.StatusInternalServerError
+			if errors.Is(err, service.ErrSecretAlreadyExists) {
+				status = http.StatusConflict
+			}
+			http.Error(w, "internal server error", status)
 			return
 		}
 
